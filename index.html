@@ -50,40 +50,6 @@
       width: 100%; height: 100dvh; overflow: hidden;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg-app); color: var(--text-primary);
-      transition: background 0.3s ease, color 0.25s ease;
-    }
-
-    /* CLEAN SMOOTH ENTRANCE & TRANSITION ANIMATIONS (NO BEATING/PULSING) */
-    @keyframes smoothFadeIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes slideDrawer {
-      from { transform: translateY(100%); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
-    }
-    @keyframes typingDot {
-      0%, 80%, 100% { opacity: 0.35; }
-      40% { opacity: 1; }
-    }
-    @keyframes shakePin {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-8px); }
-      75% { transform: translateX(8px); }
-    }
-    @keyframes floatEmojiBurst {
-      0% { opacity: 1; transform: translate(-50%, 0) scale(0.85); }
-      100% { opacity: 0; transform: translate(-50%, -115px) scale(1.1); }
-    }
-
-    .emoji-burst {
-      position: fixed;
-      left: 50%;
-      bottom: 110px;
-      font-size: 36px;
-      pointer-events: none;
-      z-index: 300;
-      animation: floatEmojiBurst 0.9s ease-out forwards;
     }
 
     /* PIN LOCK SCREEN */
@@ -92,16 +58,14 @@
       background: linear-gradient(160deg, #008069 0%, #0b141a 62%);
       display: flex; align-items: center; justify-content: center;
       padding: 20px; color: #fff;
-      transition: opacity 0.28s ease;
     }
-    #authScreen.hidden { opacity: 0; pointer-events: none; }
+    #authScreen.hidden { display: none; }
     .auth-card {
       width: 100%; max-width: 380px;
-      background: rgba(17, 27, 33, 0.94);
+      background: rgba(17, 27, 33, 0.96);
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 26px; padding: 30px 22px; text-align: center;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-      animation: smoothFadeIn 0.3s ease;
     }
     .auth-badge {
       display: inline-block; background: rgba(0, 168, 132, 0.22); color: #25d366;
@@ -115,7 +79,6 @@
       padding: 16px 10px; color: #fff; cursor: pointer;
       display: flex; flex-direction: column; align-items: center; gap: 8px;
       touch-action: manipulation;
-      transition: border-color 0.2s ease, background 0.2s ease;
     }
     .user-btn.selected {
       border-color: #25d366; background: #163830;
@@ -128,14 +91,13 @@
     .av-sree { background: linear-gradient(135deg, #00a884, #006b54); }
     .av-vara { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
     #pinSection { display: none; flex-direction: column; gap: 12px; margin-top: 8px; }
-    #pinSection.active { display: flex; animation: smoothFadeIn 0.25s ease; }
+    #pinSection.active { display: flex; }
     .pin-input {
       width: 100%; padding: 13px; font-size: 22px; letter-spacing: 10px;
       text-align: center; border-radius: 14px; border: 1px solid #374248;
       background: #2a3942; color: #fff; outline: none;
     }
     .pin-input:focus { border-color: #25d366; }
-    .pin-input.shake { animation: shakePin 0.3s ease; border-color: #ff6b6b; }
     .btn-primary {
       width: 100%; padding: 13px; border: none; border-radius: 14px;
       background: linear-gradient(135deg, #00a884, #25d366); color: #111b21;
@@ -182,7 +144,6 @@
       background: var(--bg-panel); padding: 8px 12px;
       border-bottom: 1px solid var(--border-color);
       display: none; align-items: center; gap: 8px; font-size: 13px; flex-shrink: 0;
-      animation: smoothFadeIn 0.2s ease;
     }
     .sub-bar.active { display: flex; }
     .sub-bar input {
@@ -197,7 +158,7 @@
       border: 1px solid var(--border-color); min-width: 230px; z-index: 80;
       display: none; overflow: hidden;
     }
-    .menu-dropdown.active { display: block; animation: smoothFadeIn 0.18s ease; }
+    .menu-dropdown.active { display: block; }
     .menu-item {
       width: 100%; text-align: left; padding: 13px 16px; border: none;
       background: transparent; color: var(--text-primary); font-size: 14px;
@@ -205,13 +166,12 @@
     }
     .menu-item:active { background: var(--bg-input); }
 
-    /* MESSAGES FEED */
+    /* MESSAGES FEED (COMPLETELY STEADY — ZERO ANIMATION LOOPS) */
     .messages-area {
       flex: 1; overflow-y: auto; padding: 12px 12px 16px;
       display: flex; flex-direction: column; gap: 8px;
       background-image: radial-gradient(rgba(134, 150, 160, 0.16) 1px, transparent 1px);
       background-size: 18px 18px;
-      scroll-behavior: smooth;
     }
     .e2e-banner {
       align-self: center; background: var(--bg-banner); color: var(--text-secondary);
@@ -220,7 +180,6 @@
     }
     .msg-row {
       display: flex; flex-direction: column; max-width: 82%; position: relative;
-      animation: smoothFadeIn 0.2s ease;
     }
     .msg-row.me { align-self: flex-end; }
     .msg-row.them { align-self: flex-start; }
@@ -249,7 +208,7 @@
       font-size: 10.5px; color: var(--text-secondary); margin-top: 3px;
     }
     .tick-sent { color: var(--tick-grey); font-weight: 600; }
-    .tick-read { color: var(--tick-blue); font-weight: 700; transition: color 0.3s ease; }
+    .tick-read { color: var(--tick-blue); font-weight: 700; }
     .reaction-pill {
       align-self: flex-end; background: var(--bg-panel); border: 1px solid var(--border-color);
       border-radius: 999px; padding: 2px 7px; font-size: 13px;
@@ -259,17 +218,11 @@
     /* TYPING BUBBLE */
     .typing-bubble {
       align-self: flex-start; background: var(--bg-bubble-them);
-      padding: 10px 14px; border-radius: 14px; border-top-left-radius: 3px;
-      box-shadow: var(--shadow); display: none; align-items: center; gap: 5px;
-      margin: 0 12px 6px;
+      padding: 8px 14px; border-radius: 14px; border-top-left-radius: 3px;
+      box-shadow: var(--shadow); display: none; align-items: center; gap: 4px;
+      margin: 0 12px 6px; font-size: 12.5px; color: var(--text-secondary);
     }
     .typing-bubble.active { display: inline-flex; }
-    .typing-dot {
-      width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
-      animation: typingDot 1.2s infinite ease-in-out;
-    }
-    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
-    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
 
     /* REPLY & MEDIA DRAWER */
     .reply-bar {
@@ -286,7 +239,6 @@
     .media-drawer {
       background: var(--bg-panel); border-top: 1px solid var(--border-color);
       height: 245px; display: none; flex-direction: column; flex-shrink: 0;
-      animation: slideDrawer 0.2s ease;
     }
     .media-drawer.active { display: flex; }
     .drawer-tabs { display: flex; border-bottom: 1px solid var(--border-color); }
@@ -334,10 +286,10 @@
     /* CALL & MODALS */
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(11, 20, 26, 0.88);
-      backdrop-filter: blur(8px); z-index: 160;
+      z-index: 160;
       display: none; align-items: center; justify-content: center; padding: 18px; color: #fff;
     }
-    .modal-overlay.active { display: flex; animation: smoothFadeIn 0.2s ease; }
+    .modal-overlay.active { display: flex; }
     .call-box {
       width: 100%; max-width: 370px; background: #111b21;
       border: 1px solid rgba(255,255,255,0.14); border-radius: 28px;
@@ -375,7 +327,7 @@
 
     .action-sheet {
       width: 100%; max-width: 340px; background: var(--bg-panel); color: var(--text-primary);
-      border-radius: 20px; overflow: hidden; animation: slideDrawer 0.2s ease;
+      border-radius: 20px; overflow: hidden;
     }
     .react-row {
       display: flex; justify-content: space-around; padding: 14px; font-size: 26px;
@@ -463,11 +415,7 @@
     <main class="messages-area" id="messagesArea"></main>
 
     <!-- Typing Indicator -->
-    <div class="typing-bubble" id="typingBubble">
-      <div class="typing-dot"></div>
-      <div class="typing-dot"></div>
-      <div class="typing-dot"></div>
-    </div>
+    <div class="typing-bubble" id="typingBubble">typing...</div>
 
     <!-- Reply Bar -->
     <div class="reply-bar" id="replyBar">
@@ -572,14 +520,12 @@
         '😇','😜','🤗','🤫','🤭','🙄','😬','🤤','🤒','🤠','🤡','👻','💀','👽','🤖'
       ];
 
-      // 26 STICKERS
       const STICKERS = [
         '🥳🎉','🔥💯','❤️‍🔥','😂🤣','🤝✨','👑😎','🚀🌟','🫶💫','😴💤','🫡✅',
         '🙌🎊','💥⚡','🏆🥇','🍕🍔','☕🍩','🎮🕹️','🎧🎶','🏍️💨','🏏🏆','🎬🍿',
         '🌈☀️','🌧️⛈️','🐶🐾','🦁👑','🐼🎋','🦄✨'
       ];
 
-      // 26 ANIMATED REACTION GIF CARDS
       const GIFS = [
         { emoji: '🕺💃', label: 'Let’s Go!' },
         { emoji: '🤣💀', label: 'Dead Laughing' },
@@ -614,6 +560,7 @@
       let messages = [];
       let statuses = [];
       let pinnedMsg = '';
+      let lastRenderedHash = '';
       let replyingTo = null;
       let selectedMsgId = null;
       let showStarredOnly = false;
@@ -636,14 +583,6 @@
       let isRecording = false;
       let typingTimer = null;
 
-      function spawnEmojiBurst(emoji) {
-        const el = document.createElement('div');
-        el.className = 'emoji-burst';
-        el.textContent = emoji;
-        document.body.appendChild(el);
-        setTimeout(function () { el.remove(); }, 950);
-      }
-
       /* AUTH & PIN LOCK */
       const authScreen = document.getElementById('authScreen');
       const btnSree = document.getElementById('btnSreejith');
@@ -658,7 +597,6 @@
         btnVara.classList.toggle('selected', name === 'Varashith');
         pinSection.classList.add('active');
         pinError.textContent = '';
-        pinInput.classList.remove('shake');
         pinInput.value = '';
         pinInput.focus();
       }
@@ -672,12 +610,8 @@
           currentUser = pendingUser;
           localStorage.setItem('vs_unlocked_user', currentUser);
           authScreen.classList.add('hidden');
-          spawnEmojiBurst('🔓');
           startApp();
         } else {
-          pinInput.classList.remove('shake');
-          void pinInput.offsetWidth;
-          pinInput.classList.add('shake');
           pinError.textContent = 'Incorrect PIN for ' + pendingUser;
         }
       });
@@ -701,8 +635,8 @@
         setInterval(syncLoop, 1800);
       }
 
-      /* RENDERING */
-      function renderMessages() {
+      /* RENDERING (ONLY UPDATES DOM WHEN MESSAGES ACTUALLY CHANGE) */
+      function renderMessages(force) {
         const area = document.getElementById('messagesArea');
         const query = (document.getElementById('searchInput').value || '').toLowerCase();
         const now = Date.now();
@@ -711,6 +645,13 @@
         let list = messages;
         if (showStarredOnly) list = list.filter(function (m) { return m.starred; });
         if (query) list = list.filter(function (m) { return (m.text || '').toLowerCase().indexOf(query) !== -1; });
+
+        const hash = JSON.stringify(list.map(function (m) {
+          return [m.id, m.text, m.status, m.reaction, m.starred, m.edited];
+        })) + '|' + query + '|' + showStarredOnly;
+
+        if (!force && hash === lastRenderedHash) return;
+        lastRenderedHash = hash;
 
         let html = '<div class="e2e-banner">🔒 Messages, voice notes, and calls are private between <strong>Sreejith</strong> and <strong>Varashith</strong>.</div>';
 
@@ -760,7 +701,7 @@
 
       /* SYNC WITH FIREBASE */
       function pushState() {
-        renderMessages();
+        renderMessages(true);
         renderPinned();
         fetch(DB_URL + '/chatState.json', {
           method: 'PUT',
@@ -813,7 +754,7 @@
             messages = incoming;
             pinnedMsg = chatData.pinnedMsg || '';
             statuses = Array.isArray(chatData.statuses) ? chatData.statuses : [];
-            renderMessages();
+            renderMessages(false);
             renderPinned();
 
             if (changed) {
@@ -935,7 +876,6 @@
         const msg = messages.find(function (m) { return m.id === selectedMsgId; });
         if (msg) {
           msg.reaction = msg.reaction === emoji ? '' : emoji;
-          if (msg.reaction) spawnEmojiBurst(emoji);
           pushState();
         }
         document.getElementById('actionModal').classList.remove('active');
@@ -1033,13 +973,11 @@
         } else if (kind === 'sticker') {
           const val = item.getAttribute('data-val');
           document.getElementById('mediaDrawer').classList.remove('active');
-          spawnEmojiBurst(val.slice(0, 2));
           sendMessage({ type: 'sticker', text: val });
         } else if (kind === 'gif') {
           const g = GIFS[Number(item.getAttribute('data-gif-idx'))];
           if (!g) return;
           document.getElementById('mediaDrawer').classList.remove('active');
-          spawnEmojiBurst(g.emoji.slice(0, 2));
           sendMessage({ type: 'gif', text: g.emoji + ' ' + g.label, emoji: g.emoji, label: g.label });
         }
       });
@@ -1238,13 +1176,13 @@
         const bar = document.getElementById('searchBar');
         bar.classList.toggle('active');
         if (bar.classList.contains('active')) document.getElementById('searchInput').focus();
-        else { document.getElementById('searchInput').value = ''; renderMessages(); }
+        else { document.getElementById('searchInput').value = ''; renderMessages(true); }
       });
-      document.getElementById('searchInput').addEventListener('input', renderMessages);
+      document.getElementById('searchInput').addEventListener('input', function () { renderMessages(true); });
       document.getElementById('btnCloseSearch').addEventListener('click', function () {
         document.getElementById('searchBar').classList.remove('active');
         document.getElementById('searchInput').value = '';
-        renderMessages();
+        renderMessages(true);
       });
 
       document.getElementById('btnStatusOpen').addEventListener('click', function () {
@@ -1264,7 +1202,6 @@
         if (!text || !currentUser) return;
         statuses.push({ user: currentUser, text: text, at: Date.now(), time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
         inp.value = '';
-        spawnEmojiBurst('⭕');
         pushState();
         document.getElementById('btnStatusOpen').click();
       });
@@ -1275,7 +1212,7 @@
       document.getElementById('btnStarFilter').addEventListener('click', function () {
         menu.classList.remove('active');
         showStarredOnly = !showStarredOnly;
-        renderMessages();
+        renderMessages(true);
       });
 
       document.getElementById('btnDisappear').addEventListener('click', function () {
