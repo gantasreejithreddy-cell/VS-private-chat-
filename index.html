@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>VS Private Chat — Sreejith, Varashith &amp; Raghav</title>
+  <title>VSR Private Chat — Sreejith, Varashith &amp; Raghav</title>
   <link rel="manifest" href="/VS-private-chat-/manifest.json" />
   <meta name="theme-color" content="#008069" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <style>
     :root {
       --bg-app: #efeae2;
@@ -122,6 +123,16 @@
     }
     .home-title { font-size: 20px; font-weight: 700; }
     .home-sub { font-size: 12px; opacity: 0.9; margin-top: 2px; }
+    .push-banner {
+      background: #fef3c7; color: #92400e; padding: 10px 14px;
+      font-size: 12.5px; display: none; align-items: center; justify-content: space-between; gap: 10px;
+      border-bottom: 1px solid #fde68a;
+    }
+    .push-banner.active { display: flex; }
+    .push-banner button {
+      background: #008069; color: #fff; border: none; border-radius: 8px;
+      padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
     .friend-list { flex: 1; overflow-y: auto; }
     .friend-card {
       display: flex; align-items: center; gap: 14px;
@@ -397,7 +408,7 @@
   <!-- PIN LOCK SCREEN (3 USERS) -->
   <div id="authScreen">
     <div class="auth-card">
-      <div class="auth-badge">🔒 Private Friends Space</div>
+      <div class="auth-badge">🔒 VSR Private Space</div>
       <h1>Who are you?</h1>
       <p>Select your profile and enter your 4-digit PIN once.</p>
       <div class="user-choices">
@@ -426,15 +437,20 @@
   <div id="homeScreen">
     <header class="home-header">
       <div>
-        <div class="home-title">VS Private Chat</div>
+        <div class="home-title">VSR Private Chat</div>
         <div class="home-sub" id="homeLoggedUser">Logged in as Sreejith</div>
       </div>
       <div style="display:flex;gap:4px;">
+        <button type="button" class="icon-btn" id="btnHomeNotify" title="Enable Push">🔔</button>
         <button type="button" class="icon-btn" id="btnHomeStatus" title="24h Status">⭕</button>
         <button type="button" class="icon-btn" id="btnHomeTheme" title="Dark/Light">🌓</button>
         <button type="button" class="icon-btn" id="btnHomeLock" title="Lock / Switch">🔒</button>
       </div>
     </header>
+    <div class="push-banner" id="pushBanner">
+      <span>🔔 Enable push alerts to receive messages when closed</span>
+      <button type="button" id="btnBannerAllow">Enable</button>
+    </div>
     <div class="friend-list" id="friendList"></div>
   </div>
 
@@ -470,7 +486,7 @@
       <button type="button" class="menu-item" id="btnDisappear">⏱️ Disappearing (24h): <span id="disappearLabel">Off</span></button>
       <button type="button" class="menu-item" id="btnWallpaper">🎨 Chat Wallpaper</button>
       <button type="button" class="menu-item" id="btnTheme">🌓 Dark / Light Mode</button>
-      <button type="button" class="menu-item" id="btnNotify">🔔 Enable Notifications</button>
+      <button type="button" class="menu-item" id="btnNotify">🔔 Enable Push Notifications</button>
       <button type="button" class="menu-item" id="btnClear">🧹 Clear This Chat</button>
       <button type="button" class="menu-item" id="btnLock">🔒 Lock / Switch User</button>
     </div>
@@ -588,6 +604,10 @@
   <script>
     (function () {
       const DB_URL = 'https://vs-private-chart-default-rtdb.asia-southeast1.firebasedatabase.app';
+      const SITE_URL = 'https://gantasreejithreddy-cell.github.io/VS-private-chat-/';
+      const ONESIGNAL_APP_ID = '5d9801bd-3b8f-4826-8cea-90fe817b21c4';
+      const ONESIGNAL_REST_KEY = 'os_v2_app_lwmadpj3r5ecndhksd7ic6zbyrbvardeyuuewrv2zljb2rrlr23lcr336eoeeuavwn774yx2ptgrm7nv6ziy3jrftscznpyvcxbgp4q';
+
       const USERS = ['Sreejith', 'Varashith', 'Raghav'];
       const PINS = { Sreejith: '1379', Varashith: '1346', Raghav: '4679' };
       const AVATAR_CLASS = { Sreejith: 'av-sree', Varashith: 'av-vara', Raghav: 'av-ragh' };
@@ -640,11 +660,11 @@
 
       let pendingUser = null;
       let currentUser = localStorage.getItem('vs_unlocked_user') || null;
-      let activePeer = null; // Which friend's chat is open (null = home list)
+      let activePeer = null;
 
-      let roomMessages = {}; // { roomKey: { msgId: msg } }
-      let presenceMap = {};  // { userName: { online, lastSeen } }
-      let typingMap = {};    // { roomKey_user: { isTyping, at } }
+      let roomMessages = {};
+      let presenceMap = {};
+      let typingMap = {};
       let statuses = [];
       let pinnedByRoom = {};
       let lastRenderedHash = '';
@@ -670,6 +690,69 @@
       let audioChunks = [];
       let isRecording = false;
       let typingTimer = null;
+
+      /* ONESIGNAL CLOSED-APP WEB PUSH INITIALIZATION */
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      function initOneSignalForUser(userName) {
+        if (!userName) return;
+        window.OneSignalDeferred.push(async function (OneSignal) {
+          try {
+            await OneSignal.init({
+              appId: ONESIGNAL_APP_ID,
+              serviceWorkerParam: { scope: '/VS-private-chat-/' },
+              serviceWorkerPath: 'VS-private-chat-/OneSignalSDKWorker.js',
+              allowLocalhostAsSecureOrigin: true
+            });
+            await OneSignal.login(userName);
+            updatePushBannerVisibility();
+          } catch (err) {
+            console.warn('OneSignal init:', err);
+          }
+        });
+      }
+
+      function requestOneSignalPermission() {
+        window.OneSignalDeferred.push(async function (OneSignal) {
+          try {
+            await OneSignal.Notifications.requestPermission();
+            if (currentUser) await OneSignal.login(currentUser);
+            updatePushBannerVisibility();
+          } catch (e) {
+            if ('Notification' in window) Notification.requestPermission().then(updatePushBannerVisibility);
+          }
+        });
+      }
+
+      function updatePushBannerVisibility() {
+        const banner = document.getElementById('pushBanner');
+        if (!('Notification' in window) || Notification.permission === 'granted') {
+          banner.classList.remove('active');
+        } else {
+          banner.classList.add('active');
+        }
+      }
+
+      function sendPushNotification(targetUser, senderName, messagePreview) {
+        if (!targetUser || !senderName) return;
+        fetch('https://api.onesignal.com/notifications', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Authorization': 'Key ' + ONESIGNAL_REST_KEY
+          },
+          body: JSON.stringify({
+            app_id: ONESIGNAL_APP_ID,
+            target_channel: 'push',
+            include_aliases: {
+              external_id: [targetUser]
+            },
+            headings: { en: senderName },
+            contents: { en: messagePreview },
+            url: SITE_URL,
+            chrome_web_badge: SITE_URL + 'manifest.json'
+          })
+        }).catch(function () {});
+      }
 
       function getRoomKey(u1, u2) {
         return [u1, u2].sort().join('_');
@@ -731,6 +814,7 @@
           localStorage.setItem('vs_unlocked_user', currentUser);
           authScreen.classList.add('hidden');
           startApp();
+          requestOneSignalPermission();
         } else {
           pinError.textContent = 'Incorrect PIN for ' + pendingUser;
         }
@@ -743,6 +827,8 @@
       function startApp() {
         if (localStorage.getItem('vs_theme') === 'dark') document.body.classList.add('dark');
         document.getElementById('homeLoggedUser').textContent = 'Logged in as ' + currentUser;
+        initOneSignalForUser(currentUser);
+        updatePushBannerVisibility();
         showHomeScreen();
         switchDrawer('emojis');
         loadPeerScript();
@@ -783,7 +869,7 @@
 
       document.getElementById('btnBackHome').addEventListener('click', showHomeScreen);
 
-      /* RENDER CHATS HOME LIST (SHOWS THE OTHER 2 FRIENDS) */
+      /* RENDER CHATS HOME LIST */
       function renderFriendList() {
         if (!currentUser) return;
         const friends = USERS.filter(function (u) { return u !== currentUser; });
@@ -934,7 +1020,7 @@
       }
 
       /* ATOMIC PER-MESSAGE SYNC ACROSS ALL ROOMS */
-      function saveRoomMessage(roomKey, msg, forceScroll) {
+      function saveRoomMessage(roomKey, msg, forceScroll, notifyRecipient) {
         if (!roomMessages[roomKey]) roomMessages[roomKey] = {};
         roomMessages[roomKey][msg.id] = msg;
         renderMessages(!!forceScroll);
@@ -943,12 +1029,15 @@
           method: 'PUT',
           body: JSON.stringify(msg)
         }).catch(function () {});
+
+        if (notifyRecipient && activePeer) {
+          sendPushNotification(activePeer, currentUser, msg.text);
+        }
       }
 
       function syncLoop() {
         if (!currentUser) return;
 
-        // Always update our own online + lastSeen timestamp
         fetch(DB_URL + '/presence/' + currentUser + '.json', {
           method: 'PUT',
           body: JSON.stringify({ online: !document.hidden, lastSeen: Date.now() })
@@ -989,9 +1078,15 @@
 
               roomMessages[roomKey][id] = rm;
 
-              if (isBrandNew && rm.sender === friend && !rm.deleted) {
-                if ('Notification' in window && Notification.permission === 'granted') {
-                  new Notification(friend, { body: rm.text });
+              if (isBrandNew && rm.sender === friend && !rm.deleted && document.hidden) {
+                if ('serviceWorker' in navigator && Notification.permission === 'granted') {
+                  navigator.serviceWorker.ready.then(function (reg) {
+                    reg.showNotification(friend, {
+                      body: rm.text,
+                      tag: 'vsr-chat-' + friend,
+                      renotify: true
+                    });
+                  });
                 }
               }
             });
@@ -1049,7 +1144,7 @@
         }, payload);
         replyingTo = null;
         document.getElementById('replyBar').classList.remove('active');
-        saveRoomMessage(roomKey, msg, true);
+        saveRoomMessage(roomKey, msg, true, true);
       }
 
       btnPrimary.addEventListener('click', function () {
@@ -1131,7 +1226,7 @@
         const msg = getSelectedMsg();
         if (emoji && msg) {
           msg.reaction = msg.reaction === emoji ? '' : emoji;
-          saveRoomMessage(getRoomKey(currentUser, activePeer), msg, false);
+          saveRoomMessage(getRoomKey(currentUser, activePeer), msg, false, false);
         }
         document.getElementById('actionModal').classList.remove('active');
       });
@@ -1160,7 +1255,7 @@
         if (next && next.trim()) {
           msg.text = next.trim();
           msg.edited = true;
-          saveRoomMessage(getRoomKey(currentUser, activePeer), msg, false);
+          saveRoomMessage(getRoomKey(currentUser, activePeer), msg, false, false);
         }
       });
 
@@ -1168,7 +1263,7 @@
         const msg = getSelectedMsg();
         if (msg) {
           msg.starred = !msg.starred;
-          saveRoomMessage(getRoomKey(currentUser, activePeer), msg, false);
+          saveRoomMessage(getRoomKey(currentUser, activePeer), msg, false, false);
         }
         document.getElementById('actionModal').classList.remove('active');
       });
@@ -1202,7 +1297,7 @@
         const msg = getSelectedMsg();
         if (msg) {
           msg.deleted = true;
-          saveRoomMessage(getRoomKey(currentUser, activePeer), msg, false);
+          saveRoomMessage(getRoomKey(currentUser, activePeer), msg, false, false);
         }
         document.getElementById('actionModal').classList.remove('active');
       });
@@ -1257,7 +1352,7 @@
         }
       });
 
-      /* OPTIMIZED SMOOTH WEBRTC AUDIO & VIDEO CALLING (WORKS BETWEEN ANY 2 OF THE 3 FRIENDS) */
+      /* OPTIMIZED SMOOTH WEBRTC AUDIO & VIDEO CALLING */
       function getOptimalMediaConstraints(isVideo) {
         return {
           audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, sampleRate: 48000 },
@@ -1297,6 +1392,13 @@
         if (!activePeer) return;
         currentCallIsVideo = (type === 'video');
         openCallModal(activePeer, currentCallIsVideo ? 'Ringing (Video)...' : 'Ringing (Voice)...', false);
+
+        // Also send a push notification so the friend's phone wakes up if the app is closed
+        sendPushNotification(
+          activePeer,
+          currentUser,
+          currentCallIsVideo ? '📹 Incoming Video Call — Tap to answer' : '📞 Incoming Voice Call — Tap to answer'
+        );
 
         navigator.mediaDevices.getUserMedia(getOptimalMediaConstraints(currentCallIsVideo)).then(function (stream) {
           localStream = stream;
@@ -1499,10 +1601,13 @@
       document.getElementById('btnTheme').addEventListener('click', toggleThemeMode);
       document.getElementById('btnHomeTheme').addEventListener('click', toggleThemeMode);
 
-      document.getElementById('btnNotify').addEventListener('click', function () {
+      function enablePushFlow() {
         menu.classList.remove('active');
-        if ('Notification' in window) Notification.requestPermission();
-      });
+        requestOneSignalPermission();
+      }
+      document.getElementById('btnNotify').addEventListener('click', enablePushFlow);
+      document.getElementById('btnHomeNotify').addEventListener('click', enablePushFlow);
+      document.getElementById('btnBannerAllow').addEventListener('click', enablePushFlow);
 
       document.getElementById('btnClear').addEventListener('click', function () {
         menu.classList.remove('active');
