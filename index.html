@@ -693,6 +693,8 @@
 
       /* ONESIGNAL CLOSED-APP WEB PUSH INITIALIZATION */
       window.OneSignalDeferred = window.OneSignalDeferred || [];
+      let oneSignalReady = false;
+
       function initOneSignalForUser(userName) {
         if (!userName) return;
         window.OneSignalDeferred.push(async function (OneSignal) {
@@ -700,9 +702,10 @@
             await OneSignal.init({
               appId: ONESIGNAL_APP_ID,
               serviceWorkerParam: { scope: '/VS-private-chat-/' },
-              serviceWorkerPath: 'VS-private-chat-/OneSignalSDKWorker.js',
+              serviceWorkerPath: '/VS-private-chat-/OneSignalSDKWorker.js',
               allowLocalhostAsSecureOrigin: true
             });
+            oneSignalReady = true;
             await OneSignal.login(userName);
             updatePushBannerVisibility();
           } catch (err) {
@@ -711,16 +714,25 @@
         });
       }
 
-      function requestOneSignalPermission() {
-        window.OneSignalDeferred.push(async function (OneSignal) {
-          try {
-            await OneSignal.Notifications.requestPermission();
-            if (currentUser) await OneSignal.login(currentUser);
-            updatePushBannerVisibility();
-          } catch (e) {
-            if ('Notification' in window) Notification.requestPermission().then(updatePushBannerVisibility);
-          }
-        });
+      async function requestOneSignalPermission() {
+        if (!('Notification' in window)) {
+          alert('This browser does not support notifications.');
+          return;
+        }
+        if (Notification.permission === 'denied') {
+          alert('Notifications are blocked in your phone settings. Tap the lock/settings icon in Brave/Chrome address bar -> Permissions -> Notifications -> Allow.');
+          return;
+        }
+        const perm = await Notification.requestPermission();
+        updatePushBannerVisibility();
+        if (perm === 'granted' && oneSignalReady) {
+          window.OneSignalDeferred.push(async function (OneSignal) {
+            try {
+              await OneSignal.User.PushSubscription.optIn();
+              if (currentUser) await OneSignal.login(currentUser);
+            } catch (e) {}
+          });
+        }
       }
 
       function updatePushBannerVisibility() {
@@ -1393,7 +1405,6 @@
         currentCallIsVideo = (type === 'video');
         openCallModal(activePeer, currentCallIsVideo ? 'Ringing (Video)...' : 'Ringing (Voice)...', false);
 
-        // Also send a push notification so the friend's phone wakes up if the app is closed
         sendPushNotification(
           activePeer,
           currentUser,
