@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>VS Private Chat — Sreejith &amp; Varashith</title>
+  <title>VS Private Chat — Sreejith, Varashith &amp; Raghav</title>
   <link rel="manifest" href="/VS-private-chat-/manifest.json" />
   <meta name="theme-color" content="#008069" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -52,6 +52,11 @@
       background: var(--bg-app); color: var(--text-primary);
     }
 
+    /* AVATAR COLORS */
+    .av-sree { background: linear-gradient(135deg, #00a884, #006b54); }
+    .av-vara { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+    .av-ragh { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+
     /* PIN LOCK SCREEN */
     #authScreen {
       position: fixed; inset: 0; z-index: 250;
@@ -61,35 +66,33 @@
     }
     #authScreen.hidden { display: none; }
     .auth-card {
-      width: 100%; max-width: 380px;
+      width: 100%; max-width: 390px;
       background: rgba(17, 27, 33, 0.96);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 26px; padding: 30px 22px; text-align: center;
+      border-radius: 26px; padding: 28px 20px; text-align: center;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
     }
     .auth-badge {
       display: inline-block; background: rgba(0, 168, 132, 0.22); color: #25d366;
       font-size: 12px; font-weight: 600; padding: 5px 14px; border-radius: 999px; margin-bottom: 12px;
     }
-    .auth-card h1 { font-size: 23px; margin-bottom: 6px; }
-    .auth-card p { font-size: 13.5px; color: #aebac1; margin-bottom: 20px; }
-    .user-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .auth-card h1 { font-size: 22px; margin-bottom: 6px; }
+    .auth-card p { font-size: 13.5px; color: #aebac1; margin-bottom: 18px; }
+    .user-choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
     .user-btn {
-      background: #202c33; border: 2px solid transparent; border-radius: 20px;
-      padding: 16px 10px; color: #fff; cursor: pointer;
+      background: #202c33; border: 2px solid transparent; border-radius: 18px;
+      padding: 14px 6px; color: #fff; cursor: pointer;
       display: flex; flex-direction: column; align-items: center; gap: 8px;
-      touch-action: manipulation;
+      touch-action: manipulation; font-size: 13.5px;
     }
     .user-btn.selected {
       border-color: #25d366; background: #163830;
     }
     .avatar-circle {
-      width: 54px; height: 54px; border-radius: 50%;
+      width: 48px; height: 48px; border-radius: 50%;
       display: flex; align-items: center; justify-content: center;
-      font-size: 22px; font-weight: 700; color: #fff;
+      font-size: 20px; font-weight: 700; color: #fff;
     }
-    .av-sree { background: linear-gradient(135deg, #00a884, #006b54); }
-    .av-vara { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
     #pinSection { display: none; flex-direction: column; gap: 12px; margin-top: 8px; }
     #pinSection.active { display: flex; }
     .pin-input {
@@ -105,15 +108,68 @@
     }
     .error-msg { color: #ff6b6b; font-size: 13px; min-height: 18px; }
 
-    /* MAIN CHAT */
-    #chatApp { width: 100%; height: 100dvh; display: flex; flex-direction: column; position: relative; }
+    /* CHATS HOME LIST SCREEN */
+    #homeScreen {
+      width: 100%; height: 100dvh; display: flex; flex-direction: column;
+      background: var(--bg-panel); color: var(--text-primary);
+    }
+    #homeScreen.hidden { display: none; }
+    .home-header {
+      background: var(--bg-header); color: #fff;
+      padding: calc(14px + env(safe-area-inset-top)) 16px 14px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .home-title { font-size: 20px; font-weight: 700; }
+    .home-sub { font-size: 12px; opacity: 0.9; margin-top: 2px; }
+    .friend-list { flex: 1; overflow-y: auto; }
+    .friend-card {
+      display: flex; align-items: center; gap: 14px;
+      padding: 15px 16px; border-bottom: 1px solid var(--border-color);
+      cursor: pointer; background: var(--bg-panel);
+    }
+    .friend-card:active { background: var(--bg-input); }
+    .friend-avatar-wrap { position: relative; flex-shrink: 0; }
+    .friend-avatar {
+      width: 52px; height: 52px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 21px; font-weight: 700; color: #fff;
+    }
+    .friend-online-dot {
+      position: absolute; bottom: 2px; right: 2px; width: 13px; height: 13px;
+      border-radius: 50%; background: #25d366; border: 2px solid var(--bg-panel);
+      display: none;
+    }
+    .friend-online-dot.active { display: block; }
+    .friend-body { flex: 1; min-width: 0; }
+    .friend-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+    .friend-name { font-size: 16.5px; font-weight: 600; }
+    .friend-time { font-size: 11.5px; color: var(--text-secondary); }
+    .friend-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .friend-preview {
+      font-size: 13.5px; color: var(--text-secondary);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .unread-badge {
+      background: #25d366; color: #111b21; font-size: 11.5px; font-weight: 700;
+      min-width: 21px; height: 21px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center; padding: 0 6px;
+    }
+
+    /* MAIN CHAT SCREEN */
+    #chatApp { width: 100%; height: 100dvh; display: none; flex-direction: column; position: relative; }
+    #chatApp.active { display: flex; }
     .chat-header {
       background: var(--bg-header); color: #fff;
-      padding: calc(10px + env(safe-area-inset-top)) 10px 10px;
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: calc(10px + env(safe-area-inset-top)) 10px 10px 4px;
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.22); z-index: 20; flex-shrink: 0;
     }
-    .header-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .header-left { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
+    .back-btn {
+      background: transparent; border: none; color: #fff; font-size: 22px;
+      padding: 6px 8px; cursor: pointer; border-radius: 50%; flex-shrink: 0;
+    }
     .header-avatar-wrap { position: relative; flex-shrink: 0; }
     .header-avatar {
       width: 40px; height: 40px; border-radius: 50%;
@@ -129,8 +185,8 @@
     .header-info { min-width: 0; flex: 1; }
     .header-title-row { display: flex; align-items: center; gap: 6px; }
     .header-name { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .you-pill { font-size: 10.5px; background: rgba(255,255,255,0.22); padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
-    .header-status { font-size: 12px; opacity: 0.92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .you-pill { font-size: 10px; background: rgba(255,255,255,0.22); padding: 2px 6px; border-radius: 999px; white-space: nowrap; }
+    .header-status { font-size: 11.5px; opacity: 0.92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .header-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
     .icon-btn {
       width: 36px; height: 36px; border-radius: 50%; border: none;
@@ -338,10 +394,10 @@
 </head>
 <body>
 
-  <!-- PIN LOCK SCREEN -->
+  <!-- PIN LOCK SCREEN (3 USERS) -->
   <div id="authScreen">
     <div class="auth-card">
-      <div class="auth-badge">🔒 Private Space</div>
+      <div class="auth-badge">🔒 Private Friends Space</div>
       <h1>Who are you?</h1>
       <p>Select your profile and enter your 4-digit PIN once.</p>
       <div class="user-choices">
@@ -353,19 +409,40 @@
           <div class="avatar-circle av-vara">V</div>
           <strong>Varashith</strong>
         </button>
+        <button type="button" class="user-btn" id="btnRaghav">
+          <div class="avatar-circle av-ragh">R</div>
+          <strong>Raghav</strong>
+        </button>
       </div>
       <div id="pinSection">
         <input type="password" inputmode="numeric" maxlength="4" id="pinInput" class="pin-input" placeholder="••••" />
-        <button type="button" class="btn-primary" id="btnUnlock">Unlock Chat</button>
+        <button type="button" class="btn-primary" id="btnUnlock">Unlock Chats</button>
         <div class="error-msg" id="pinError"></div>
       </div>
     </div>
   </div>
 
-  <!-- CHAT APP -->
+  <!-- WHATSAPP-STYLE CHATS HOME SCREEN -->
+  <div id="homeScreen">
+    <header class="home-header">
+      <div>
+        <div class="home-title">VS Private Chat</div>
+        <div class="home-sub" id="homeLoggedUser">Logged in as Sreejith</div>
+      </div>
+      <div style="display:flex;gap:4px;">
+        <button type="button" class="icon-btn" id="btnHomeStatus" title="24h Status">⭕</button>
+        <button type="button" class="icon-btn" id="btnHomeTheme" title="Dark/Light">🌓</button>
+        <button type="button" class="icon-btn" id="btnHomeLock" title="Lock / Switch">🔒</button>
+      </div>
+    </header>
+    <div class="friend-list" id="friendList"></div>
+  </div>
+
+  <!-- 1-ON-1 CHAT APP -->
   <div id="chatApp">
     <header class="chat-header">
       <div class="header-left">
+        <button type="button" class="back-btn" id="btnBackHome" title="Back to Chats">←</button>
         <div class="header-avatar-wrap">
           <div class="header-avatar av-vara" id="peerAvatar">V</div>
           <span class="online-dot" id="peerOnlineDot"></span>
@@ -394,7 +471,7 @@
       <button type="button" class="menu-item" id="btnWallpaper">🎨 Chat Wallpaper</button>
       <button type="button" class="menu-item" id="btnTheme">🌓 Dark / Light Mode</button>
       <button type="button" class="menu-item" id="btnNotify">🔔 Enable Notifications</button>
-      <button type="button" class="menu-item" id="btnClear">🧹 Clear Chat</button>
+      <button type="button" class="menu-item" id="btnClear">🧹 Clear This Chat</button>
       <button type="button" class="menu-item" id="btnLock">🔒 Lock / Switch User</button>
     </div>
 
@@ -511,8 +588,14 @@
   <script>
     (function () {
       const DB_URL = 'https://vs-private-chart-default-rtdb.asia-southeast1.firebasedatabase.app';
-      const PINS = { Sreejith: '1379', Varashith: '1346' };
-      const PEER_IDS = { Sreejith: 'vs-chat-sreejith-1379', Varashith: 'vs-chat-varashith-1346' };
+      const USERS = ['Sreejith', 'Varashith', 'Raghav'];
+      const PINS = { Sreejith: '1379', Varashith: '1346', Raghav: '4679' };
+      const AVATAR_CLASS = { Sreejith: 'av-sree', Varashith: 'av-vara', Raghav: 'av-ragh' };
+      const PEER_IDS = {
+        Sreejith: 'vs-chat-sreejith-1379',
+        Varashith: 'vs-chat-varashith-1346',
+        Raghav: 'vs-chat-raghav-4679'
+      };
 
       const EMOJIS = [
         '😀','😂','🤣','😍','🥰','😎','🤩','🥳','😭','😤','🤔','🙌','👏','👍','❤️',
@@ -557,9 +640,13 @@
 
       let pendingUser = null;
       let currentUser = localStorage.getItem('vs_unlocked_user') || null;
-      let messageMap = {};
+      let activePeer = null; // Which friend's chat is open (null = home list)
+
+      let roomMessages = {}; // { roomKey: { msgId: msg } }
+      let presenceMap = {};  // { userName: { online, lastSeen } }
+      let typingMap = {};    // { roomKey_user: { isTyping, at } }
       let statuses = [];
-      let pinnedMsg = '';
+      let pinnedByRoom = {};
       let lastRenderedHash = '';
       let replyingTo = null;
       let selectedMsgId = null;
@@ -571,6 +658,7 @@
       let peerInstance = null;
       let activeCall = null;
       let incomingCall = null;
+      let incomingCallerName = '';
       let localStream = null;
       let callTimer = null;
       let isMicMuted = false;
@@ -583,10 +671,40 @@
       let isRecording = false;
       let typingTimer = null;
 
+      function getRoomKey(u1, u2) {
+        return [u1, u2].sort().join('_');
+      }
+
+      function formatLastSeen(ts) {
+        if (!ts) return 'Offline';
+        const d = new Date(ts);
+        const now = new Date();
+        const timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const isToday = d.toDateString() === now.toDateString();
+        const yesterday = new Date(now);
+        yesterday.setDate(now.getDate() - 1);
+        if (isToday) return 'last seen today at ' + timeStr;
+        if (d.toDateString() === yesterday.toDateString()) return 'last seen yesterday at ' + timeStr;
+        return 'last seen ' + d.toLocaleDateString([], { day: 'numeric', month: 'short' }) + ' at ' + timeStr;
+      }
+
+      function getPeerPresenceInfo(peerName, roomKey) {
+        const typ = typingMap[roomKey + '_' + peerName];
+        if (typ && typ.isTyping && (Date.now() - typ.at < 4000)) {
+          return { online: true, typing: true, text: 'typing...' };
+        }
+        const p = presenceMap[peerName];
+        if (p && p.online && (Date.now() - p.lastSeen < 16000)) {
+          return { online: true, typing: false, text: 'Online' };
+        }
+        return { online: false, typing: false, text: formatLastSeen(p && p.lastSeen) };
+      }
+
       /* AUTH & PIN LOCK */
       const authScreen = document.getElementById('authScreen');
       const btnSree = document.getElementById('btnSreejith');
       const btnVara = document.getElementById('btnVarashith');
+      const btnRagh = document.getElementById('btnRaghav');
       const pinSection = document.getElementById('pinSection');
       const pinInput = document.getElementById('pinInput');
       const pinError = document.getElementById('pinError');
@@ -595,6 +713,7 @@
         pendingUser = name;
         btnSree.classList.toggle('selected', name === 'Sreejith');
         btnVara.classList.toggle('selected', name === 'Varashith');
+        btnRagh.classList.toggle('selected', name === 'Raghav');
         pinSection.classList.add('active');
         pinError.textContent = '';
         pinInput.value = '';
@@ -603,6 +722,7 @@
 
       btnSree.addEventListener('click', function () { chooseProfile('Sreejith'); });
       btnVara.addEventListener('click', function () { chooseProfile('Varashith'); });
+      btnRagh.addEventListener('click', function () { chooseProfile('Raghav'); });
 
       document.getElementById('btnUnlock').addEventListener('click', function () {
         if (!pendingUser) return;
@@ -622,47 +742,147 @@
 
       function startApp() {
         if (localStorage.getItem('vs_theme') === 'dark') document.body.classList.add('dark');
-        const peer = currentUser === 'Sreejith' ? 'Varashith' : 'Sreejith';
-        document.getElementById('peerName').textContent = peer;
-        document.getElementById('youBadge').textContent = 'You: ' + currentUser;
-        const av = document.getElementById('peerAvatar');
-        av.textContent = peer[0];
-        av.className = 'header-avatar ' + (peer === 'Sreejith' ? 'av-sree' : 'av-vara');
-
+        document.getElementById('homeLoggedUser').textContent = 'Logged in as ' + currentUser;
+        showHomeScreen();
         switchDrawer('emojis');
         loadPeerScript();
         syncLoop();
         setInterval(syncLoop, 2000);
       }
 
-      function getSortedMessages() {
+      function showHomeScreen() {
+        activePeer = null;
+        document.getElementById('chatApp').classList.remove('active');
+        document.getElementById('homeScreen').classList.remove('hidden');
+        renderFriendList();
+      }
+
+      function openChatWith(peerName) {
+        activePeer = peerName;
+        lastRenderedHash = '';
+        showStarredOnly = false;
+        replyingTo = null;
+        document.getElementById('replyBar').classList.remove('active');
+        document.getElementById('searchBar').classList.remove('active');
+        document.getElementById('searchInput').value = '';
+
+        document.getElementById('homeScreen').classList.add('hidden');
+        document.getElementById('chatApp').classList.add('active');
+
+        document.getElementById('peerName').textContent = peerName;
+        document.getElementById('youBadge').textContent = 'You: ' + currentUser;
+        const av = document.getElementById('peerAvatar');
+        av.textContent = peerName[0];
+        av.className = 'header-avatar ' + AVATAR_CLASS[peerName];
+
+        updateActiveChatPresence();
+        markRoomMessagesRead(getRoomKey(currentUser, peerName));
+        renderMessages(true);
+        renderPinned();
+      }
+
+      document.getElementById('btnBackHome').addEventListener('click', showHomeScreen);
+
+      /* RENDER CHATS HOME LIST (SHOWS THE OTHER 2 FRIENDS) */
+      function renderFriendList() {
+        if (!currentUser) return;
+        const friends = USERS.filter(function (u) { return u !== currentUser; });
+        const listEl = document.getElementById('friendList');
+
+        listEl.innerHTML = friends.map(function (friend) {
+          const roomKey = getRoomKey(currentUser, friend);
+          const msgs = getSortedRoomMessages(roomKey);
+          const lastMsg = msgs.length ? msgs[msgs.length - 1] : null;
+          const unreadCount = msgs.filter(function (m) { return m.sender === friend && m.status !== 'read'; }).length;
+          const info = getPeerPresenceInfo(friend, roomKey);
+
+          let previewText = info.text;
+          if (info.typing) {
+            previewText = 'typing...';
+          } else if (lastMsg) {
+            previewText = (lastMsg.sender === currentUser ? 'You: ' : '') + lastMsg.text;
+          }
+
+          return '<div class="friend-card" data-friend="' + friend + '">' +
+            '<div class="friend-avatar-wrap">' +
+              '<div class="friend-avatar ' + AVATAR_CLASS[friend] + '">' + friend[0] + '</div>' +
+              '<span class="friend-online-dot ' + (info.online ? 'active' : '') + '"></span>' +
+            '</div>' +
+            '<div class="friend-body">' +
+              '<div class="friend-top">' +
+                '<span class="friend-name">' + friend + '</span>' +
+                '<span class="friend-time">' + (lastMsg ? lastMsg.time : (info.online ? 'Online' : '')) + '</span>' +
+              '</div>' +
+              '<div class="friend-bottom">' +
+                '<span class="friend-preview" style="' + (info.typing ? 'color:#00a884;font-weight:600;' : '') + '">' + escapeHtml(previewText) + '</span>' +
+                (unreadCount > 0 ? '<span class="unread-badge">' + unreadCount + '</span>' : '') +
+              '</div>' +
+              '<div style="font-size:11px;color:var(--text-secondary);margin-top:3px;">' + escapeHtml(info.text) + '</div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      document.getElementById('friendList').addEventListener('click', function (e) {
+        const card = e.target.closest('[data-friend]');
+        if (card) openChatWith(card.getAttribute('data-friend'));
+      });
+
+      function updateActiveChatPresence() {
+        if (!currentUser || !activePeer) return;
+        const roomKey = getRoomKey(currentUser, activePeer);
+        const info = getPeerPresenceInfo(activePeer, roomKey);
+        document.getElementById('typingBubble').classList.toggle('active', info.typing);
+        document.getElementById('peerOnlineDot').classList.toggle('active', info.online);
+        document.getElementById('peerStatus').textContent = info.text;
+      }
+
+      function getSortedRoomMessages(roomKey) {
         const now = Date.now();
-        return Object.keys(messageMap)
-          .map(function (k) { return messageMap[k]; })
+        const map = roomMessages[roomKey] || {};
+        return Object.keys(map)
+          .map(function (k) { return map[k]; })
           .filter(function (m) { return m && !m.deleted && (!m.expiresAt || m.expiresAt > now); })
           .sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
       }
 
-      /* RENDERING (ONLY UPDATES DOM WHEN MESSAGES CHANGE; PRESERVES SCROLL WHEN READING HISTORY) */
+      function markRoomMessagesRead(roomKey) {
+        if (!currentUser || !activePeer || document.hidden) return;
+        const map = roomMessages[roomKey] || {};
+        Object.keys(map).forEach(function (id) {
+          const m = map[id];
+          if (m && m.sender !== currentUser && m.status !== 'read') {
+            m.status = 'read';
+            fetch(DB_URL + '/rooms/' + roomKey + '/messages/' + id + '/status.json', {
+              method: 'PUT',
+              body: JSON.stringify('read')
+            }).catch(function () {});
+          }
+        });
+      }
+
+      /* RENDER MESSAGES */
       function renderMessages(forceScrollBottom) {
+        if (!currentUser || !activePeer) return;
+        const roomKey = getRoomKey(currentUser, activePeer);
         const area = document.getElementById('messagesArea');
         const query = (document.getElementById('searchInput').value || '').toLowerCase();
 
-        let list = getSortedMessages();
+        let list = getSortedRoomMessages(roomKey);
         if (showStarredOnly) list = list.filter(function (m) { return m.starred; });
         if (query) list = list.filter(function (m) { return (m.text || '').toLowerCase().indexOf(query) !== -1; });
 
-        const hash = JSON.stringify(list.map(function (m) {
+        const hash = roomKey + '|' + JSON.stringify(list.map(function (m) {
           return [m.id, m.text, m.status, m.reaction, m.starred, m.edited];
         })) + '|' + query + '|' + showStarredOnly;
 
         if (!forceScrollBottom && hash === lastRenderedHash) return;
 
-        const prevCount = lastRenderedHash ? JSON.parse(lastRenderedHash.split('|')[0]).length : 0;
+        const prevLen = lastRenderedHash ? Number(lastRenderedHash.split('|')[1].length) : 0;
         const isNearBottom = (area.scrollHeight - area.scrollTop - area.clientHeight) < 120;
         lastRenderedHash = hash;
 
-        let html = '<div class="e2e-banner">🔒 Messages, voice notes, and calls are private between <strong>Sreejith</strong> and <strong>Varashith</strong>.</div>';
+        let html = '<div class="e2e-banner">🔒 Private chat between <strong>' + currentUser + '</strong> and <strong>' + activePeer + '</strong>.</div>';
 
         list.forEach(function (m) {
           const isMe = m.sender === currentUser;
@@ -691,15 +911,18 @@
         });
 
         area.innerHTML = html;
-        if (forceScrollBottom || (list.length > prevCount && isNearBottom)) {
+        if (forceScrollBottom || (hash.length > prevLen && isNearBottom)) {
           area.scrollTop = area.scrollHeight;
         }
       }
 
       function renderPinned() {
+        if (!currentUser || !activePeer) return;
+        const roomKey = getRoomKey(currentUser, activePeer);
+        const pinText = pinnedByRoom[roomKey] || '';
         const bar = document.getElementById('pinnedBar');
-        if (pinnedMsg) {
-          document.getElementById('pinnedText').textContent = pinnedMsg;
+        if (pinText) {
+          document.getElementById('pinnedText').textContent = pinText;
           bar.classList.add('active');
         } else {
           bar.classList.remove('active');
@@ -710,11 +933,13 @@
         return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       }
 
-      /* ATOMIC PER-MESSAGE SYNC (NO ARRAY OVERWRITE RACE CONDITION) */
-      function saveSingleMessage(msg, forceScroll) {
-        messageMap[msg.id] = msg;
+      /* ATOMIC PER-MESSAGE SYNC ACROSS ALL ROOMS */
+      function saveRoomMessage(roomKey, msg, forceScroll) {
+        if (!roomMessages[roomKey]) roomMessages[roomKey] = {};
+        roomMessages[roomKey][msg.id] = msg;
         renderMessages(!!forceScroll);
-        fetch(DB_URL + '/chatMessages/' + msg.id + '.json', {
+        renderFriendList();
+        fetch(DB_URL + '/rooms/' + roomKey + '/messages/' + msg.id + '.json', {
           method: 'PUT',
           body: JSON.stringify(msg)
         }).catch(function () {});
@@ -722,62 +947,61 @@
 
       function syncLoop() {
         if (!currentUser) return;
-        const peer = currentUser === 'Sreejith' ? 'Varashith' : 'Sreejith';
 
+        // Always update our own online + lastSeen timestamp
         fetch(DB_URL + '/presence/' + currentUser + '.json', {
           method: 'PUT',
-          body: JSON.stringify({ online: !document.hidden, at: Date.now() })
+          body: JSON.stringify({ online: !document.hidden, lastSeen: Date.now() })
         }).catch(function () {});
 
         Promise.all([
-          fetch(DB_URL + '/chatMessages.json').then(function (r) { return r.json(); }),
-          fetch(DB_URL + '/chatMeta.json').then(function (r) { return r.json(); }),
-          fetch(DB_URL + '/presence/' + peer + '.json').then(function (r) { return r.json(); }),
-          fetch(DB_URL + '/typing/' + peer + '.json').then(function (r) { return r.json(); })
+          fetch(DB_URL + '/rooms.json').then(function (r) { return r.json(); }),
+          fetch(DB_URL + '/presence.json').then(function (r) { return r.json(); }),
+          fetch(DB_URL + '/typing.json').then(function (r) { return r.json(); }),
+          fetch(DB_URL + '/statuses.json').then(function (r) { return r.json(); })
         ]).then(function (res) {
-          const remoteMsgs = res[0];
-          const metaData = res[1];
-          const presData = res[2];
-          const typData = res[3];
+          const roomsData = res[0] || {};
+          presenceMap = res[1] || {};
+          typingMap = res[2] || {};
+          statuses = Array.isArray(res[3]) ? res[3] : [];
 
-          const isTyping = !!(typData && typData.isTyping && (Date.now() - typData.at < 4000));
-          const isOnline = !!(presData && presData.online && (Date.now() - presData.at < 15000));
-          document.getElementById('typingBubble').classList.toggle('active', isTyping);
-          document.getElementById('peerOnlineDot').classList.toggle('active', isOnline || isTyping);
-          document.getElementById('peerStatus').textContent = isTyping ? 'typing...' : (isOnline ? 'Online' : 'Offline');
+          const friends = USERS.filter(function (u) { return u !== currentUser; });
+          friends.forEach(function (friend) {
+            const roomKey = getRoomKey(currentUser, friend);
+            const remoteRoom = roomsData[roomKey] || {};
+            const remoteMsgs = remoteRoom.messages || {};
+            pinnedByRoom[roomKey] = remoteRoom.pinnedMsg || '';
 
-          if (metaData) {
-            pinnedMsg = metaData.pinnedMsg || '';
-            statuses = Array.isArray(metaData.statuses) ? metaData.statuses : [];
-            renderPinned();
-          }
+            if (!roomMessages[roomKey]) roomMessages[roomKey] = {};
 
-          if (remoteMsgs && typeof remoteMsgs === 'object') {
-            let newIncomingMsg = null;
             Object.keys(remoteMsgs).forEach(function (id) {
               const rm = remoteMsgs[id];
               if (!rm) return;
-              const isBrandNew = !messageMap[id];
+              const isBrandNew = !roomMessages[roomKey][id];
 
-              if (rm.sender !== currentUser && !document.hidden && rm.status !== 'read') {
+              if (activePeer === friend && rm.sender === friend && !document.hidden && rm.status !== 'read') {
                 rm.status = 'read';
-                fetch(DB_URL + '/chatMessages/' + id + '/status.json', {
+                fetch(DB_URL + '/rooms/' + roomKey + '/messages/' + id + '/status.json', {
                   method: 'PUT',
                   body: JSON.stringify('read')
                 }).catch(function () {});
               }
 
-              messageMap[id] = rm;
-              if (isBrandNew && rm.sender !== currentUser && !rm.deleted) {
-                newIncomingMsg = rm;
+              roomMessages[roomKey][id] = rm;
+
+              if (isBrandNew && rm.sender === friend && !rm.deleted) {
+                if ('Notification' in window && Notification.permission === 'granted') {
+                  new Notification(friend, { body: rm.text });
+                }
               }
             });
+          });
 
-            if (newIncomingMsg && 'Notification' in window && Notification.permission === 'granted') {
-              new Notification(newIncomingMsg.sender, { body: newIncomingMsg.text });
-            }
-
+          renderFriendList();
+          if (activePeer) {
+            updateActiveChatPresence();
             renderMessages(false);
+            renderPinned();
           }
         }).catch(function () {});
       }
@@ -788,14 +1012,18 @@
 
       msgInput.addEventListener('input', function () {
         btnPrimary.textContent = msgInput.value.trim() ? '➤' : (isRecording ? '⏹️' : '🎤');
-        if (!currentUser) return;
-        fetch(DB_URL + '/typing/' + currentUser + '.json', {
+        if (!currentUser || !activePeer) return;
+        const roomKey = getRoomKey(currentUser, activePeer);
+        const typKey = roomKey + '_' + currentUser;
+
+        fetch(DB_URL + '/typing/' + typKey + '.json', {
           method: 'PUT',
           body: JSON.stringify({ isTyping: true, at: Date.now() })
         }).catch(function () {});
+
         clearTimeout(typingTimer);
         typingTimer = setTimeout(function () {
-          fetch(DB_URL + '/typing/' + currentUser + '.json', {
+          fetch(DB_URL + '/typing/' + typKey + '.json', {
             method: 'PUT',
             body: JSON.stringify({ isTyping: false, at: Date.now() })
           }).catch(function () {});
@@ -803,7 +1031,8 @@
       });
 
       function sendMessage(payload) {
-        if (!currentUser) return;
+        if (!currentUser || !activePeer) return;
+        const roomKey = getRoomKey(currentUser, activePeer);
         const now = Date.now();
         const msg = Object.assign({
           id: 'm_' + now + '_' + Math.random().toString(36).slice(2, 7),
@@ -820,7 +1049,7 @@
         }, payload);
         replyingTo = null;
         document.getElementById('replyBar').classList.remove('active');
-        saveSingleMessage(msg, true);
+        saveRoomMessage(roomKey, msg, true);
       }
 
       btnPrimary.addEventListener('click', function () {
@@ -891,19 +1120,24 @@
         if (e.target === this) this.classList.remove('active');
       });
 
+      function getSelectedMsg() {
+        if (!currentUser || !activePeer || !selectedMsgId) return null;
+        const roomKey = getRoomKey(currentUser, activePeer);
+        return (roomMessages[roomKey] || {})[selectedMsgId] || null;
+      }
+
       document.getElementById('reactRow').addEventListener('click', function (e) {
         const emoji = e.target.getAttribute('data-emoji');
-        if (!emoji) return;
-        const msg = messageMap[selectedMsgId];
-        if (msg) {
+        const msg = getSelectedMsg();
+        if (emoji && msg) {
           msg.reaction = msg.reaction === emoji ? '' : emoji;
-          saveSingleMessage(msg, false);
+          saveRoomMessage(getRoomKey(currentUser, activePeer), msg, false);
         }
         document.getElementById('actionModal').classList.remove('active');
       });
 
       document.getElementById('actReply').addEventListener('click', function () {
-        const msg = messageMap[selectedMsgId];
+        const msg = getSelectedMsg();
         if (msg) {
           replyingTo = { sender: msg.sender, text: msg.text };
           document.getElementById('replyPreviewText').textContent = 'Replying to ' + msg.sender + ': ' + msg.text;
@@ -919,47 +1153,56 @@
       });
 
       document.getElementById('actEdit').addEventListener('click', function () {
-        const msg = messageMap[selectedMsgId];
+        const msg = getSelectedMsg();
         document.getElementById('actionModal').classList.remove('active');
         if (!msg || msg.sender !== currentUser || msg.type !== 'text') return;
         const next = prompt('Edit message:', msg.text);
         if (next && next.trim()) {
           msg.text = next.trim();
           msg.edited = true;
-          saveSingleMessage(msg, false);
+          saveRoomMessage(getRoomKey(currentUser, activePeer), msg, false);
         }
       });
 
       document.getElementById('actStar').addEventListener('click', function () {
-        const msg = messageMap[selectedMsgId];
-        if (msg) { msg.starred = !msg.starred; saveSingleMessage(msg, false); }
+        const msg = getSelectedMsg();
+        if (msg) {
+          msg.starred = !msg.starred;
+          saveRoomMessage(getRoomKey(currentUser, activePeer), msg, false);
+        }
         document.getElementById('actionModal').classList.remove('active');
       });
 
-      function pushMeta() {
-        renderPinned();
-        fetch(DB_URL + '/chatMeta.json', {
-          method: 'PUT',
-          body: JSON.stringify({ pinnedMsg: pinnedMsg, statuses: statuses })
-        }).catch(function () {});
-      }
-
       document.getElementById('actPin').addEventListener('click', function () {
-        const msg = messageMap[selectedMsgId];
-        if (msg) { pinnedMsg = msg.sender + ': ' + msg.text; pushMeta(); }
+        const msg = getSelectedMsg();
+        if (msg && activePeer) {
+          const roomKey = getRoomKey(currentUser, activePeer);
+          pinnedByRoom[roomKey] = msg.sender + ': ' + msg.text;
+          renderPinned();
+          fetch(DB_URL + '/rooms/' + roomKey + '/pinnedMsg.json', {
+            method: 'PUT',
+            body: JSON.stringify(pinnedByRoom[roomKey])
+          }).catch(function () {});
+        }
         document.getElementById('actionModal').classList.remove('active');
       });
 
       document.getElementById('btnUnpin').addEventListener('click', function () {
-        pinnedMsg = '';
-        pushMeta();
+        if (!activePeer) return;
+        const roomKey = getRoomKey(currentUser, activePeer);
+        pinnedByRoom[roomKey] = '';
+        renderPinned();
+        fetch(DB_URL + '/rooms/' + roomKey + '/pinnedMsg.json', {
+          method: 'PUT',
+          body: JSON.stringify('')
+        }).catch(function () {});
       });
 
       document.getElementById('actDelete').addEventListener('click', function () {
-        const msg = messageMap[selectedMsgId];
+        const msg = getSelectedMsg();
         if (msg) {
           msg.deleted = true;
-          saveSingleMessage(msg, false);
+          saveRoomMessage(getRoomKey(currentUser, activePeer), msg, false);
         }
         document.getElementById('actionModal').classList.remove('active');
       });
@@ -1014,21 +1257,11 @@
         }
       });
 
-      /* OPTIMIZED SMOOTH WEBRTC AUDIO & VIDEO CALLING */
+      /* OPTIMIZED SMOOTH WEBRTC AUDIO & VIDEO CALLING (WORKS BETWEEN ANY 2 OF THE 3 FRIENDS) */
       function getOptimalMediaConstraints(isVideo) {
         return {
-          audio: {
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true,
-            sampleRate: 48000
-          },
-          video: isVideo ? {
-            facingMode: facingMode,
-            width: { ideal: 640, max: 854 },
-            height: { ideal: 480, max: 480 },
-            frameRate: { ideal: 24, max: 30 }
-          } : false
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, sampleRate: 48000 },
+          video: isVideo ? { facingMode: facingMode, width: { ideal: 640, max: 854 }, height: { ideal: 480, max: 480 }, frameRate: { ideal: 24, max: 30 } } : false
         };
       }
 
@@ -1046,7 +1279,6 @@
               iceServers: [
                 { urls: 'stun:stun.l.google.com:19302' },
                 { urls: 'stun:stun1.l.google.com:19302' },
-                { urls: 'stun:stun2.l.google.com:19302' },
                 { urls: 'stun:global.stun.twilio.com:3478' }
               ]
             }
@@ -1054,17 +1286,17 @@
           peerInstance.on('call', function (call) {
             incomingCall = call;
             currentCallIsVideo = !!(call.metadata && call.metadata.type === 'video');
-            const caller = currentUser === 'Sreejith' ? 'Varashith' : 'Sreejith';
-            openCallModal(caller, currentCallIsVideo ? 'Incoming Video Call...' : 'Incoming Voice Call...', true);
+            incomingCallerName = (call.metadata && call.metadata.caller) || 'Friend';
+            openCallModal(incomingCallerName, currentCallIsVideo ? 'Incoming Video Call...' : 'Incoming Voice Call...', true);
           });
         };
         document.body.appendChild(s);
       }
 
       function startCall(type) {
+        if (!activePeer) return;
         currentCallIsVideo = (type === 'video');
-        const peerName = currentUser === 'Sreejith' ? 'Varashith' : 'Sreejith';
-        openCallModal(peerName, currentCallIsVideo ? 'Ringing (Video)...' : 'Ringing (Voice)...', false);
+        openCallModal(activePeer, currentCallIsVideo ? 'Ringing (Video)...' : 'Ringing (Voice)...', false);
 
         navigator.mediaDevices.getUserMedia(getOptimalMediaConstraints(currentCallIsVideo)).then(function (stream) {
           localStream = stream;
@@ -1073,8 +1305,8 @@
             document.getElementById('localVideo').srcObject = stream;
           }
           if (!peerInstance) return;
-          const call = peerInstance.call(PEER_IDS[peerName], stream, {
-            metadata: { type: type },
+          const call = peerInstance.call(PEER_IDS[activePeer], stream, {
+            metadata: { type: type, caller: currentUser },
             sdpTransform: optimizeSdpBitrate
           });
           activeCall = call;
@@ -1149,10 +1381,7 @@
         navigator.mediaDevices.getUserMedia(getOptimalMediaConstraints(true)).then(function (newStream) {
           const newVideoTrack = newStream.getVideoTracks()[0];
           const oldVideoTrack = localStream.getVideoTracks()[0];
-          if (oldVideoTrack) {
-            localStream.removeTrack(oldVideoTrack);
-            oldVideoTrack.stop();
-          }
+          if (oldVideoTrack) { localStream.removeTrack(oldVideoTrack); oldVideoTrack.stop(); }
           localStream.addTrack(newVideoTrack);
           document.getElementById('localVideo').srcObject = localStream;
           if (activeCall && activeCall.peerConnection) {
@@ -1165,8 +1394,8 @@
 
       function openCallModal(name, status, isIncoming) {
         const av = document.getElementById('callAvatar');
-        av.textContent = name[0];
-        av.className = 'call-avatar-static ' + (name === 'Sreejith' ? 'av-sree' : 'av-vara');
+        av.textContent = name[0] || '?';
+        av.className = 'call-avatar-static ' + (AVATAR_CLASS[name] || 'av-vara');
         document.getElementById('callPeerName').textContent = name;
         document.getElementById('callStatusText').textContent = status;
         document.getElementById('incomingBtns').style.display = isIncoming ? 'flex' : 'none';
@@ -1217,7 +1446,7 @@
         renderMessages(false);
       });
 
-      document.getElementById('btnStatusOpen').addEventListener('click', function () {
+      function openStatusSheet() {
         menu.classList.remove('active');
         const now = Date.now();
         statuses = statuses.filter(function (s) { return now - s.at < 86400000; });
@@ -1226,7 +1455,10 @@
           ? statuses.map(function (s) { return '<div style="background:#202c33;padding:9px 11px;border-radius:10px;"><strong>' + escapeHtml(s.user) + '</strong> <span style="color:#8696a0;font-size:11px;">' + s.time + '</span><div>' + escapeHtml(s.text) + '</div></div>'; }).join('')
           : '<p style="color:#8696a0;">No active 24h status updates yet.</p>';
         document.getElementById('statusModal').classList.add('active');
-      });
+      }
+
+      document.getElementById('btnStatusOpen').addEventListener('click', openStatusSheet);
+      document.getElementById('btnHomeStatus').addEventListener('click', openStatusSheet);
 
       document.getElementById('btnPostStatus').addEventListener('click', function () {
         const inp = document.getElementById('statusInput');
@@ -1234,8 +1466,8 @@
         if (!text || !currentUser) return;
         statuses.push({ user: currentUser, text: text, at: Date.now(), time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
         inp.value = '';
-        pushMeta();
-        document.getElementById('btnStatusOpen').click();
+        fetch(DB_URL + '/statuses.json', { method: 'PUT', body: JSON.stringify(statuses) }).catch(function () {});
+        openStatusSheet();
       });
       document.getElementById('btnCloseStatus').addEventListener('click', function () {
         document.getElementById('statusModal').classList.remove('active');
@@ -1259,11 +1491,13 @@
         if (WALLPAPERS[wallpaperIdx]) document.body.classList.add(WALLPAPERS[wallpaperIdx]);
       });
 
-      document.getElementById('btnTheme').addEventListener('click', function () {
+      function toggleThemeMode() {
         menu.classList.remove('active');
         document.body.classList.toggle('dark');
         localStorage.setItem('vs_theme', document.body.classList.contains('dark') ? 'dark' : 'light');
-      });
+      }
+      document.getElementById('btnTheme').addEventListener('click', toggleThemeMode);
+      document.getElementById('btnHomeTheme').addEventListener('click', toggleThemeMode);
 
       document.getElementById('btnNotify').addEventListener('click', function () {
         menu.classList.remove('active');
@@ -1272,20 +1506,25 @@
 
       document.getElementById('btnClear').addEventListener('click', function () {
         menu.classList.remove('active');
-        if (confirm('Clear all messages for both Sreejith and Varashith?')) {
-          messageMap = {};
-          pinnedMsg = '';
+        if (!activePeer) return;
+        if (confirm('Clear chat history between ' + currentUser + ' and ' + activePeer + '?')) {
+          const roomKey = getRoomKey(currentUser, activePeer);
+          roomMessages[roomKey] = {};
+          pinnedByRoom[roomKey] = '';
           lastRenderedHash = '';
           renderMessages(true);
-          pushMeta();
-          fetch(DB_URL + '/chatMessages.json', { method: 'DELETE' }).catch(function () {});
+          renderPinned();
+          renderFriendList();
+          fetch(DB_URL + '/rooms/' + roomKey + '.json', { method: 'DELETE' }).catch(function () {});
         }
       });
 
-      document.getElementById('btnLock').addEventListener('click', function () {
+      function lockAccount() {
         localStorage.removeItem('vs_unlocked_user');
         location.reload();
-      });
+      }
+      document.getElementById('btnLock').addEventListener('click', lockAccount);
+      document.getElementById('btnHomeLock').addEventListener('click', lockAccount);
 
       if (currentUser && PINS[currentUser]) {
         authScreen.classList.add('hidden');
