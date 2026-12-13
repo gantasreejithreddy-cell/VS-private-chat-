@@ -166,7 +166,7 @@
     }
     .menu-item:active { background: var(--bg-input); }
 
-    /* MESSAGES FEED (COMPLETELY STEADY — ZERO ANIMATION LOOPS) */
+    /* MESSAGES FEED */
     .messages-area {
       flex: 1; overflow-y: auto; padding: 12px 12px 16px;
       display: flex; flex-direction: column; gap: 8px;
@@ -557,7 +557,7 @@
 
       let pendingUser = null;
       let currentUser = localStorage.getItem('vs_unlocked_user') || null;
-      let messages = [];
+      let messageMap = {};
       let statuses = [];
       let pinnedMsg = '';
       let lastRenderedHash = '';
@@ -632,17 +632,23 @@
         switchDrawer('emojis');
         loadPeerScript();
         syncLoop();
-        setInterval(syncLoop, 1800);
+        setInterval(syncLoop, 2000);
       }
 
-      /* RENDERING (ONLY UPDATES DOM WHEN MESSAGES ACTUALLY CHANGE) */
-      function renderMessages(force) {
+      function getSortedMessages() {
+        const now = Date.now();
+        return Object.keys(messageMap)
+          .map(function (k) { return messageMap[k]; })
+          .filter(function (m) { return m && !m.deleted && (!m.expiresAt || m.expiresAt > now); })
+          .sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
+      }
+
+      /* RENDERING (ONLY UPDATES DOM WHEN MESSAGES CHANGE; PRESERVES SCROLL WHEN READING HISTORY) */
+      function renderMessages(forceScrollBottom) {
         const area = document.getElementById('messagesArea');
         const query = (document.getElementById('searchInput').value || '').toLowerCase();
-        const now = Date.now();
-        messages = messages.filter(function (m) { return !m.expiresAt || m.expiresAt > now; });
 
-        let list = messages;
+        let list = getSortedMessages();
         if (showStarredOnly) list = list.filter(function (m) { return m.starred; });
         if (query) list = list.filter(function (m) { return (m.text || '').toLowerCase().indexOf(query) !== -1; });
 
@@ -650,7 +656,10 @@
           return [m.id, m.text, m.status, m.reaction, m.starred, m.edited];
         })) + '|' + query + '|' + showStarredOnly;
 
-        if (!force && hash === lastRenderedHash) return;
+        if (!forceScrollBottom && hash === lastRenderedHash) return;
+
+        const prevCount = lastRenderedHash ? JSON.parse(lastRenderedHash.split('|')[0]).length : 0;
+        const isNearBottom = (area.scrollHeight - area.scrollTop - area.clientHeight) < 120;
         lastRenderedHash = hash;
 
         let html = '<div class="e2e-banner">🔒 Messages, voice notes, and calls are private between <strong>Sreejith</strong> and <strong>Varashith</strong>.</div>';
@@ -682,7 +691,9 @@
         });
 
         area.innerHTML = html;
-        area.scrollTop = area.scrollHeight;
+        if (forceScrollBottom || (list.length > prevCount && isNearBottom)) {
+          area.scrollTop = area.scrollHeight;
+        }
       }
 
       function renderPinned() {
@@ -699,13 +710,13 @@
         return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       }
 
-      /* SYNC WITH FIREBASE */
-      function pushState() {
-        renderMessages(true);
-        renderPinned();
-        fetch(DB_URL + '/chatState.json', {
+      /* ATOMIC PER-MESSAGE SYNC (NO ARRAY OVERWRITE RACE CONDITION) */
+      function saveSingleMessage(msg, forceScroll) {
+        messageMap[msg.id] = msg;
+        renderMessages(!!forceScroll);
+        fetch(DB_URL + '/chatMessages/' + msg.id + '.json', {
           method: 'PUT',
-          body: JSON.stringify({ messages: messages, pinnedMsg: pinnedMsg, statuses: statuses })
+          body: JSON.stringify(msg)
         }).catch(function () {});
       }
 
@@ -719,13 +730,15 @@
         }).catch(function () {});
 
         Promise.all([
-          fetch(DB_URL + '/chatState.json').then(function (r) { return r.json(); }),
+          fetch(DB_URL + '/chatMessages.json').then(function (r) { return r.json(); }),
+          fetch(DB_URL + '/chatMeta.json').then(function (r) { return r.json(); }),
           fetch(DB_URL + '/presence/' + peer + '.json').then(function (r) { return r.json(); }),
           fetch(DB_URL + '/typing/' + peer + '.json').then(function (r) { return r.json(); })
         ]).then(function (res) {
-          const chatData = res[0];
-          const presData = res[1];
-          const typData = res[2];
+          const remoteMsgs = res[0];
+          const metaData = res[1];
+          const presData = res[2];
+          const typData = res[3];
 
           const isTyping = !!(typData && typData.isTyping && (Date.now() - typData.at < 4000));
           const isOnline = !!(presData && presData.online && (Date.now() - presData.at < 15000));
@@ -733,33 +746,38 @@
           document.getElementById('peerOnlineDot').classList.toggle('active', isOnline || isTyping);
           document.getElementById('peerStatus').textContent = isTyping ? 'typing...' : (isOnline ? 'Online' : 'Offline');
 
-          if (chatData) {
-            const incoming = Array.isArray(chatData.messages) ? chatData.messages : [];
-            const prevIds = new Set(messages.map(function (m) { return m.id; }));
-            const fresh = incoming.filter(function (m) { return !prevIds.has(m.id) && m.sender !== currentUser; });
+          if (metaData) {
+            pinnedMsg = metaData.pinnedMsg || '';
+            statuses = Array.isArray(metaData.statuses) ? metaData.statuses : [];
+            renderPinned();
+          }
 
-            let changed = false;
-            incoming.forEach(function (m) {
-              if (m.sender !== currentUser && !document.hidden && m.status !== 'read') {
-                m.status = 'read';
-                changed = true;
+          if (remoteMsgs && typeof remoteMsgs === 'object') {
+            let newIncomingMsg = null;
+            Object.keys(remoteMsgs).forEach(function (id) {
+              const rm = remoteMsgs[id];
+              if (!rm) return;
+              const isBrandNew = !messageMap[id];
+
+              if (rm.sender !== currentUser && !document.hidden && rm.status !== 'read') {
+                rm.status = 'read';
+                fetch(DB_URL + '/chatMessages/' + id + '/status.json', {
+                  method: 'PUT',
+                  body: JSON.stringify('read')
+                }).catch(function () {});
+              }
+
+              messageMap[id] = rm;
+              if (isBrandNew && rm.sender !== currentUser && !rm.deleted) {
+                newIncomingMsg = rm;
               }
             });
 
-            if (fresh.length > 0 && 'Notification' in window && Notification.permission === 'granted') {
-              const last = fresh[fresh.length - 1];
-              new Notification(last.sender, { body: last.text });
+            if (newIncomingMsg && 'Notification' in window && Notification.permission === 'granted') {
+              new Notification(newIncomingMsg.sender, { body: newIncomingMsg.text });
             }
 
-            messages = incoming;
-            pinnedMsg = chatData.pinnedMsg || '';
-            statuses = Array.isArray(chatData.statuses) ? chatData.statuses : [];
             renderMessages(false);
-            renderPinned();
-
-            if (changed) {
-              fetch(DB_URL + '/chatState/messages.json', { method: 'PUT', body: JSON.stringify(messages) }).catch(function () {});
-            }
           }
         }).catch(function () {});
       }
@@ -786,20 +804,23 @@
 
       function sendMessage(payload) {
         if (!currentUser) return;
-        messages.push(Object.assign({
-          id: Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        const now = Date.now();
+        const msg = Object.assign({
+          id: 'm_' + now + '_' + Math.random().toString(36).slice(2, 7),
+          createdAt: now,
           sender: currentUser,
           status: 'sent',
           starred: false,
           edited: false,
-          expiresAt: disappearing24h ? Date.now() + 86400000 : null,
+          deleted: false,
+          expiresAt: disappearing24h ? now + 86400000 : null,
           replyTo: replyingTo,
           reaction: '',
           time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        }, payload));
+        }, payload);
         replyingTo = null;
         document.getElementById('replyBar').classList.remove('active');
-        pushState();
+        saveSingleMessage(msg, true);
       }
 
       btnPrimary.addEventListener('click', function () {
@@ -873,16 +894,16 @@
       document.getElementById('reactRow').addEventListener('click', function (e) {
         const emoji = e.target.getAttribute('data-emoji');
         if (!emoji) return;
-        const msg = messages.find(function (m) { return m.id === selectedMsgId; });
+        const msg = messageMap[selectedMsgId];
         if (msg) {
           msg.reaction = msg.reaction === emoji ? '' : emoji;
-          pushState();
+          saveSingleMessage(msg, false);
         }
         document.getElementById('actionModal').classList.remove('active');
       });
 
       document.getElementById('actReply').addEventListener('click', function () {
-        const msg = messages.find(function (m) { return m.id === selectedMsgId; });
+        const msg = messageMap[selectedMsgId];
         if (msg) {
           replyingTo = { sender: msg.sender, text: msg.text };
           document.getElementById('replyPreviewText').textContent = 'Replying to ' + msg.sender + ': ' + msg.text;
@@ -898,37 +919,48 @@
       });
 
       document.getElementById('actEdit').addEventListener('click', function () {
-        const msg = messages.find(function (m) { return m.id === selectedMsgId; });
+        const msg = messageMap[selectedMsgId];
         document.getElementById('actionModal').classList.remove('active');
         if (!msg || msg.sender !== currentUser || msg.type !== 'text') return;
         const next = prompt('Edit message:', msg.text);
         if (next && next.trim()) {
           msg.text = next.trim();
           msg.edited = true;
-          pushState();
+          saveSingleMessage(msg, false);
         }
       });
 
       document.getElementById('actStar').addEventListener('click', function () {
-        const msg = messages.find(function (m) { return m.id === selectedMsgId; });
-        if (msg) { msg.starred = !msg.starred; pushState(); }
+        const msg = messageMap[selectedMsgId];
+        if (msg) { msg.starred = !msg.starred; saveSingleMessage(msg, false); }
         document.getElementById('actionModal').classList.remove('active');
       });
 
+      function pushMeta() {
+        renderPinned();
+        fetch(DB_URL + '/chatMeta.json', {
+          method: 'PUT',
+          body: JSON.stringify({ pinnedMsg: pinnedMsg, statuses: statuses })
+        }).catch(function () {});
+      }
+
       document.getElementById('actPin').addEventListener('click', function () {
-        const msg = messages.find(function (m) { return m.id === selectedMsgId; });
-        if (msg) { pinnedMsg = msg.sender + ': ' + msg.text; pushState(); }
+        const msg = messageMap[selectedMsgId];
+        if (msg) { pinnedMsg = msg.sender + ': ' + msg.text; pushMeta(); }
         document.getElementById('actionModal').classList.remove('active');
       });
 
       document.getElementById('btnUnpin').addEventListener('click', function () {
         pinnedMsg = '';
-        pushState();
+        pushMeta();
       });
 
       document.getElementById('actDelete').addEventListener('click', function () {
-        messages = messages.filter(function (m) { return m.id !== selectedMsgId; });
-        pushState();
+        const msg = messageMap[selectedMsgId];
+        if (msg) {
+          msg.deleted = true;
+          saveSingleMessage(msg, false);
+        }
         document.getElementById('actionModal').classList.remove('active');
       });
 
@@ -1176,13 +1208,13 @@
         const bar = document.getElementById('searchBar');
         bar.classList.toggle('active');
         if (bar.classList.contains('active')) document.getElementById('searchInput').focus();
-        else { document.getElementById('searchInput').value = ''; renderMessages(true); }
+        else { document.getElementById('searchInput').value = ''; renderMessages(false); }
       });
-      document.getElementById('searchInput').addEventListener('input', function () { renderMessages(true); });
+      document.getElementById('searchInput').addEventListener('input', function () { renderMessages(false); });
       document.getElementById('btnCloseSearch').addEventListener('click', function () {
         document.getElementById('searchBar').classList.remove('active');
         document.getElementById('searchInput').value = '';
-        renderMessages(true);
+        renderMessages(false);
       });
 
       document.getElementById('btnStatusOpen').addEventListener('click', function () {
@@ -1202,7 +1234,7 @@
         if (!text || !currentUser) return;
         statuses.push({ user: currentUser, text: text, at: Date.now(), time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
         inp.value = '';
-        pushState();
+        pushMeta();
         document.getElementById('btnStatusOpen').click();
       });
       document.getElementById('btnCloseStatus').addEventListener('click', function () {
@@ -1212,7 +1244,7 @@
       document.getElementById('btnStarFilter').addEventListener('click', function () {
         menu.classList.remove('active');
         showStarredOnly = !showStarredOnly;
-        renderMessages(true);
+        renderMessages(false);
       });
 
       document.getElementById('btnDisappear').addEventListener('click', function () {
@@ -1241,9 +1273,12 @@
       document.getElementById('btnClear').addEventListener('click', function () {
         menu.classList.remove('active');
         if (confirm('Clear all messages for both Sreejith and Varashith?')) {
-          messages = [];
+          messageMap = {};
           pinnedMsg = '';
-          pushState();
+          lastRenderedHash = '';
+          renderMessages(true);
+          pushMeta();
+          fetch(DB_URL + '/chatMessages.json', { method: 'DELETE' }).catch(function () {});
         }
       });
 
